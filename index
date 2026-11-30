@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#cccccc">
+  <title>pinaev.dsgn</title>
+  <meta name="description" content="pinaev.dsgn — личное портфолио с кинематографичной лентой работ. Добавляйте свои проекты прямо в браузере.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <main class="stage" id="stage" aria-label="Лента работ">
+    <div class="deck" id="deck" aria-live="off"></div>
+  </main>
+
+  <div class="caption" id="caption" aria-hidden="true">
+    <span class="caption-index" id="captionIndex">01</span>
+    <span class="caption-title" id="captionTitle"></span>
+    <span class="caption-meta" id="captionMeta"></span>
+  </div>
+
+  <header class="chrome chrome--top">
+    <button class="brand" id="brand" type="button" aria-label="pinaev.dsgn — в начало">pinaev.dsgn</button>
+
+    <button class="nav nav--archive" id="archiveBtn" type="button" aria-haspopup="dialog" aria-controls="archive">
+      <span class="nav-label">Работы</span>
+      <span class="nav-count" id="navCount">00</span>
+    </button>
+
+    <button class="nav nav--add" id="addBtn" type="button" aria-haspopup="dialog" aria-controls="upload">
+      <span class="nav-label">Добавить</span>
+      <span class="nav-plus" aria-hidden="true">+</span>
+    </button>
+  </header>
+
+  <div class="hud" id="hud" aria-hidden="true">
+    <span class="hud-index" id="hudIndex">01</span>
+    <span class="hud-rule"><i id="hudFill"></i></span>
+    <span class="hud-total" id="hudTotal">03</span>
+  </div>
+
+  <div class="scroll-hint" id="scrollHint" aria-hidden="true">
+    <span class="hint-arrow">↓</span>
+    <span id="hintText">Крутите колесо</span>
+  </div>
+
+  <div class="storage-warning" id="storageWarning" hidden>
+    Демо-режим: работы не сохранятся после перезагрузки
+  </div>
+
+  <!-- ── Архив ─────────────────────────────────────────────── -->
+  <section class="archive overlay" id="archive" role="dialog" aria-modal="true" aria-labelledby="archiveTitle" hidden>
+    <header class="overlay-head">
+      <div class="overlay-heading">
+        <span class="overlay-kicker">pinaev.dsgn</span>
+        <h2 class="overlay-title" id="archiveTitle">Работы</h2>
+      </div>
+      <span class="overlay-sub" id="archiveCount">0 работ</span>
+      <button class="icon-btn" type="button" data-close="archive">Закрыть <span aria-hidden="true">✕</span></button>
+    </header>
+
+    <div class="archive-scroll">
+      <div class="archive-grid" id="archiveGrid"></div>
+
+      <div class="archive-empty" id="archiveEmpty" hidden>
+        <p>Здесь пока пусто.<br>Ваша первая работа появится тут.</p>
+        <button class="btn btn--dark" type="button" data-open-upload>Добавить работу</button>
+      </div>
+
+      <p class="archive-note" id="archiveNote">Нажмите на работу, чтобы открыть её. Всё хранится локально в браузере.</p>
+    </div>
+  </section>
+
+  <!-- ── Просмотр работы ───────────────────────────────────── -->
+  <section class="project overlay" id="project" role="dialog" aria-modal="true" aria-label="Просмотр работы" hidden>
+    <div class="project-media">
+      <div class="project-media-inner">
+        <img id="projectImg" alt="" decoding="async">
+      </div>
+
+      <div class="project-bar">
+        <span class="project-counter" id="projectCounter">01 / 05</span>
+        <button class="icon-btn icon-btn--chrome" type="button" id="projectClose">Закрыть <span aria-hidden="true">✕</span></button>
+      </div>
+
+      <div class="project-nav" id="projectNav">
+        <button class="project-arrow" type="button" id="projectPrev" aria-label="Предыдущая работа">←</button>
+        <span class="project-nav-label">Листать</span>
+        <button class="project-arrow" type="button" id="projectNext" aria-label="Следующая работа">→</button>
+      </div>
+    </div>
+
+    <aside class="project-panel">
+      <div class="panel-head">
+        <span class="panel-kicker">Работа <span id="projectIndex">01</span></span>
+        <div class="panel-meta">
+          <span class="panel-year" id="projectYearLabel"></span>
+          <div class="order-controls" id="orderControls">
+            <button class="order-btn" type="button" id="moveEarlier" aria-label="Переместить работу раньше" title="Раньше в ленте">←</button>
+            <button class="order-btn" type="button" id="moveLater" aria-label="Переместить работу позже" title="Позже в ленте">→</button>
+          </div>
+        </div>
+      </div>
+
+      <label class="sr-only" for="projectTitle">Название работы</label>
+      <input class="panel-title" id="projectTitle" type="text" placeholder="Без названия" maxlength="90" autocomplete="off">
+
+      <div class="panel-fields">
+        <label class="field">
+          <span>Категория</span>
+          <input id="projectCategory" type="text" placeholder="Айдентика, съёмка, дизайн…" maxlength="60" autocomplete="off">
+        </label>
+        <label class="field field--year">
+          <span>Год</span>
+          <input id="projectYear" type="text" placeholder="2026" maxlength="4" inputmode="numeric" autocomplete="off">
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Описание</span>
+        <textarea id="projectNote" rows="4" placeholder="Несколько слов о работе" maxlength="600"></textarea>
+      </label>
+
+      <div class="panel-facts">
+        <span class="fact-label">Размер</span>
+        <span class="fact-value" id="factSize">—</span>
+        <span class="fact-label">Файл</span>
+        <span class="fact-value" id="factFile">—</span>
+      </div>
+
+      <div class="panel-actions">
+        <button class="btn btn--dark" type="button" id="projectSave">Сохранить</button>
+        <button class="btn btn--ghost btn--danger" type="button" id="projectDelete">Удалить</button>
+      </div>
+
+      <p class="panel-note">Изменения сохраняются в этом браузере.</p>
+    </aside>
+  </section>
+
+  <!-- ── Загрузка ──────────────────────────────────────────── -->
+  <section class="upload overlay" id="upload" role="dialog" aria-modal="true" aria-labelledby="uploadTitle" hidden>
+    <div class="upload-panel">
+      <header class="overlay-head">
+        <div class="overlay-heading">
+          <span class="overlay-kicker">Портфолио</span>
+          <h2 class="overlay-title" id="uploadTitle">Новые работы</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close="upload">Закрыть <span aria-hidden="true">✕</span></button>
+      </header>
+
+      <div class="upload-body" id="uploadBody">
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Выбрать изображения">
+          <span class="dropzone-icon" aria-hidden="true">+</span>
+          <div class="dropzone-copy">
+            <h3>Перетащите изображения</h3>
+            <p>или <span class="link">выберите файлы</span> на компьютере</p>
+            <p class="dropzone-note">JPG · PNG · WEBP · AVIF · GIF &nbsp;—&nbsp; до 30 МБ</p>
+          </div>
+        </div>
+
+        <div class="staging" id="staging" hidden>
+          <div class="staging-head">
+            <span>Готово к добавлению</span>
+            <span id="stagingCount">0</span>
+          </div>
+          <ul class="staging-list" id="stagingList"></ul>
+        </div>
+      </div>
+
+      <footer class="upload-foot">
+        <p class="privacy"><span class="privacy-dot" aria-hidden="true"></span> Файлы остаются в этом браузере</p>
+        <button class="btn btn--dark" type="button" id="commitUpload" disabled>Добавить</button>
+      </footer>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" multiple hidden>
+  </section>
+
+  <div class="drag-overlay" id="dragOverlay" aria-hidden="true">
+    <span>Отпустите, чтобы добавить</span>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
